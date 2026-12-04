@@ -1,0 +1,12 @@
+[
+  {
+    "user_id": "u-001",
+    "event_name": "session_start",
+    "revenue": 0
+  },
+  {
+    "user_id": "u-001",
+    "event_name": "purchase",
+    "revenue": 79
+  }
+]
