@@ -1,49 +1,41 @@
-# Product Analytics Warehouse & KPI Platform
+# Product Analytics KPI Platform
 
-> Independent portfolio project · Analytics Engineering
+A product-event aggregation core that calculates active users, sessions, converting users, conversion rate, revenue, and event counts from supplied event records.
 
-A product-event summary that calculates active users, sessions, conversions, conversion rate, and revenue.
+## Implemented
 
-## What is implemented
+- Validate event names and non-negative revenue.
+- Count distinct users and sessions.
+- Count converting users once per user, based on purchase/conversion events.
+- Calculate conversion rate and revenue.
+- Expose aggregation through FastAPI with HTTP contract tests.
 
-`src/product_analytics_warehouse_kpi/core.py` contains the domain logic. The public functions are `validate_records` and `analyze`; their inputs are ordinary Python records so the logic can be tested without cloud credentials.
+BigQuery, dbt models, GA4 ingestion, and production warehouse deployment are not implemented. This repository is a deterministic analytics core and API.
 
-The current logic uses distinct user and session identifiers and counts converting users once. Production KPI definitions should be agreed with product stakeholders.
-
-## Technology
-
-BigQuery dbt SQL Python GA4
-
-## Run locally
-
-Python 3.10 or newer is required. From this directory:
+## Setup
 
 ```bash
 python -m venv .venv
-# macOS / Linux
 source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-python -m pytest -q
+python -m pip install -e ".[dev]"
+pytest -q
 ```
 
-If you want to run the HTTP service, start it with the module shown in `pyproject.toml` and the package API file. The interactive API schema is available at `/docs` when the service is running.
+## Run the API
 
-## Repository layout
+```bash
+uvicorn product_analytics_warehouse_kpi.api:app --reload
+```
 
-- `src/` — application and domain code
-- `tests/` — deterministic tests using local inputs
-- `data/` or `examples/` — small example inputs where included
-- `docs/` — design, operations, and security notes
-- `.github/workflows/` — automated checks
+Open http://127.0.0.1:8000/docs.
 
-## Design notes
+## Metric definitions
 
-The domain logic is kept separate from cloud services and external providers. That makes the rules testable locally and leaves credentials, deployment topology, and managed-service choices in the infrastructure layer. Example records are synthetic. No production deployment, customer data, benchmark result, or cloud execution is claimed here.
+An active user is any distinct non-empty user_id in the supplied records. A session is a distinct non-empty session_id. A converting user is a distinct user with at least one purchase or conversion event. Revenue is summed only from purchase/conversion events. Confirm these definitions against the product's analytics contract before comparing with GA4 or a warehouse.
 
-## Next engineering steps
+## Limitations
 
-The next step is to connect the relevant managed service, add an integration test against that service, and record the runtime configuration used. Those steps should be completed before describing the project as deployed.
+The current core does not deduplicate repeated event deliveries, calculate retention or funnels, or persist data. Example data is synthetic.
 
 ## License
 
